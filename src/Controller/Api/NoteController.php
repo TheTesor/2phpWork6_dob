@@ -2,20 +2,19 @@
 
 namespace App\Controller\Api;
 
+use App\Controller\BaseController;
 use App\Entity\Note;
 use App\Repository\NoteRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use OpenApi\Attributes as OA;
-use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
-use Symfony\Component\Validator\ConstraintViolationListInterface;
 use Symfony\Component\Validator\Validator\ValidatorInterface;
 
 #[Route('/api/notes')]
-class NoteController extends AbstractController
+class NoteController extends BaseController
 {
     #[Route('', name: 'api_notes_list', methods: ['GET'])]
     #[OA\Get(
@@ -194,37 +193,6 @@ class NoteController extends AbstractController
         $entityManager->flush();
 
         return new JsonResponse(null, Response::HTTP_NO_CONTENT);
-    }
-
-    /**
-     * @return array<string, mixed>|JsonResponse
-     */
-    private function decodeRequestJson(Request $request): array|JsonResponse
-    {
-        try {
-            $payload = json_decode($request->getContent(), true, 512, JSON_THROW_ON_ERROR);
-        } catch (\JsonException) {
-            return $this->json(['error' => 'Invalid JSON body.'], Response::HTTP_BAD_REQUEST);
-        }
-
-        if (!\is_array($payload)) {
-            return $this->json(['error' => 'JSON body must be an object.'], Response::HTTP_BAD_REQUEST);
-        }
-
-        return $payload;
-    }
-
-    private function validationErrorResponse(ConstraintViolationListInterface $errors): JsonResponse
-    {
-        $messages = [];
-        foreach ($errors as $error) {
-            $messages[] = [
-                'field' => $error->getPropertyPath(),
-                'message' => $error->getMessage(),
-            ];
-        }
-
-        return $this->json(['errors' => $messages], Response::HTTP_BAD_REQUEST);
     }
 
     /**
